@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="html-root">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>5D SYNC | Portal System</title>
+<style>
+:root { --neon: #00ff41; --bg: #050505; }
+body { background: var(--bg); color: var(--neon); font-family: 'Courier New', monospace; display: grid; place-items: center; min-height: 100vh; margin: 0; padding: 10px; box-sizing: border-box; }
+
+.lang-switch { position: absolute; top: 20px; right: 20px; cursor: pointer; border: 1px solid var(--neon); padding: 5px 10px; font-size: 0.8rem; transition: 0.3s; user-select: none; }
+.lang-switch:hover { background: var(--neon); color: var(--bg); }
+
+.terminal { border: 1px solid var(--neon); padding: 2rem; width: 100%; max-width: 350px; box-shadow: 0 0 20px rgba(0, 255, 65, 0.15); text-align: center; }
+h2 { text-transform: uppercase; letter-spacing: 5px; margin-top: 0; }
+#code { background: transparent; border: none; border-bottom: 2px solid var(--neon); color: #fff; width: 80%; padding: 10px; text-align: center; outline: none; font-size: 1.5rem; letter-spacing: 2px; }
+.btn { border: 1px solid var(--neon); background: transparent; color: var(--neon); padding: 10px 20px; cursor: pointer; transition: 0.3s; margin-top: 20px; font-weight: bold; width: 100%; }
+.btn:hover:not(:disabled) { background: var(--neon); color: var(--bg); }
+.btn:disabled { opacity: 0.5; cursor: wait; }
+
+#log { height: 2em; margin-bottom: 20px; color: #888; font-size: 0.9rem; }
+#result-area { display: none; padding: 20px; }
+.glitch-anim { animation: glitch 0.2s linear; }
+@keyframes glitch { 0% { transform: translate(2px, 0); } 50% { transform: translate(-2px, 0); } 100% { transform: translate(0, 0); } }
+
+.support-note { margin-top: 30px; font-size: 0.65rem; color: #444; }
+.support-note a { color: #555; text-decoration: none; border-bottom: 1px dashed #333; transition: 0.3s; }
+.support-note a:hover { color: var(--neon); }
+</style>
+</head>
+<body>
+
+<div class="lang-switch" onclick="toggleLang()" id="langBtn" role="button" tabindex="0">English</div>
+
+<div class="terminal" id="term">
+<h2 id="title">[ 5D SYNC ]</h2>
+<div id="log">> بانتظار التردد...</div>
+<input type="text" id="code" placeholder="XXXX-XXXX" maxlength="9" autocomplete="off">
+<button class="btn" id="verify">مزامنة التردد</button>
+
+<div id="result-area">
+<p id="success-msg" style="color: #fff; border: 1px dashed #fff; padding: 10px;">تم اختراق النسيج. البوابة مفتوحة.</p>
+<a id="access-link" href="https://www.google.com" style="color: #0f0; text-decoration: none; font-weight: bold;">[ دخول البعد الخامس ]</a>
+</div>
+
+<div class="support-note">
+<a id="support-link" href="https://www.effectivecpmnetwork.com/xej795pk?key=17be7c01c9b7e939742ae11fc79c1ed3" target="_blank">
+دعم البوابة لضمان استمرارية التزامن
+</a>
+</div>
+</div>
+
+<script>
+const secret = "OTJiM2FlOTkzMjMzMmUzYTEyYTUyNjY0OTYyMmQxMDMzYTU1ODViMjg3MzExMTE2MjIzNWQ2NDQ3MjI1MTIxYw==";
+let currentLang = 'ar';
+let typingTimer = null;
+
+const translations = {
+ar: { btn: "مزامنة التردد", logWait: "> بانتظار التردد...", logErr1: "خطأ: التردد ناقص.", logErr2: "خطأ: التردد غير متوافق.", logVerify: "جاري التحقق...", logSuccess: "نجاح: التردد مطابق.", successMsg: "تم اختراق النسيج. البوابة مفتوحة.", accessLink: "[ دخول البعد الخامس ]", support: "دعم البوابة لضمان استمرارية التزامن", toggle: "English" },
+en: { btn: "Sync Frequency", logWait: "> Awaiting frequency...", logErr1: "Error: Frequency incomplete.", logErr2: "Error: Frequency mismatch.", logVerify: "Verifying...", logSuccess: "Success: Frequency matched.", successMsg: "Fabric breached. Portal open.", accessLink: "[ Enter 5th Dimension ]", support: "Support the portal to ensure sync stability", toggle: "العربية" }
+};
+
+function toggleLang() {
+currentLang = currentLang === 'ar' ? 'en' : 'ar';
+const t = translations[currentLang];
+document.getElementById('html-root').lang = currentLang;
+document.getElementById('html-root').dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+document.getElementById('langBtn').innerText = t.toggle;
+document.getElementById('verify').innerText = t.btn;
+document.getElementById('success-msg').innerText = t.successMsg;
+document.getElementById('access-link').innerText = t.accessLink;
+document.getElementById('support-link').innerText = t.support;
+if(document.getElementById('log').innerText.startsWith(">") || document.getElementById('log').innerText.startsWith(">")) {
+document.getElementById('log').innerText = t.logWait;
+}
+}
+
+function writeLog(text) {
+if(typingTimer) clearTimeout(typingTimer);
+const logEl = document.getElementById('log');
+logEl.innerText = "";
+let i = 0;
+const type = () => {
+if (i < text.length) {
+logEl.innerText += text.charAt(i);
+i++;
+typingTimer = setTimeout(type, 30);
+}
+};
+type();
+}
+
+document.getElementById('code').addEventListener('input', (e) => {
+let val = e.target.value.replace(/[^A-Z0-9]/g, '');
+if (val.length > 4) val = val.substring(0, 4) + '-' + val.substring(4, 8);
+e.target.value = val;
+});
+
+async function verify() {
+const btn = document.getElementById('verify');
+const codeInput = document.getElementById('code');
+const val = codeInput.value.trim().toUpperCase();
+const t = translations[currentLang];
+
+if (val.length < 9) {
+writeLog(t.logErr1);
+return;
+}
+
+btn.disabled = true;
+writeLog(t.logVerify);
+
+const msg = new TextEncoder().encode(val);
+const hashBuffer = await crypto.subtle.digest('SHA-256', msg);
+const hashHex = Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+
+if (btoa(hashHex) === secret) {
+writeLog(t.logSuccess);
+document.getElementById('result-area').style.display = "block";
+codeInput.style.display = "none";
+btn.style.display = "none";
+} else {
+writeLog(t.logErr2);
+btn.disabled = false;
+codeInput.classList.add('glitch-anim');
+setTimeout(() => codeInput.classList.remove('glitch-anim'), 300);
+}
+}
+
+document.getElementById('verify').addEventListener('click', verify);
+document.getElementById('code').addEventListener('keypress', (e) => { if(e.key === 'Enter') verify(); });
+</script>
+</body>
+</html>
+
